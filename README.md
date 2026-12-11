@@ -24,6 +24,6 @@
 Для сборки потребуется установленный **.NET 10 SDK** (или новее):
 
 ```bash
-git clone [https://github.com/](https://github.com/)<username>/CliampMini.git
+git clone https://github.com/Palvenok/CliampMini.git
 cd CliampMini
 dotnet publish -c Release -r win-x64 --self-contained false
