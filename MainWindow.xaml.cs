@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Drawing;
+using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -10,6 +12,13 @@ using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
 using System.Windows.Shapes;
 using System.Windows.Threading;
+using Forms = System.Windows.Forms;
+using Brush = System.Windows.Media.Brush;
+using Brushes = System.Windows.Media.Brushes;
+using Color = System.Windows.Media.Color;
+using Cursors = System.Windows.Input.Cursors;
+using Point = System.Windows.Point;
+using Rectangle = System.Windows.Shapes.Rectangle;
 
 namespace CliampMini;
 
@@ -26,6 +35,9 @@ public partial class MainWindow : Window
     private bool _isConnected;
     private bool _isPlaying;
     private string _currentTitle = string.Empty;
+
+    private Forms.NotifyIcon? _trayIcon;
+    private bool _isPinned;
 
     private bool _prevO;
     private bool _prevA;
@@ -50,11 +62,100 @@ public partial class MainWindow : Window
         _timer.Tick += Timer_Tick;
 
         Loaded += MainWindow_Loaded;
+        InitTrayIcon();
+        UpdatePinButtonVisual();
+
         Closing += (_, _) =>
         {
             _timer.Stop();
+            if (_trayIcon != null)
+            {
+                _trayIcon.Visible = false;
+                _trayIcon.Dispose();
+            }
             _client.Shutdown();
         };
+    }
+
+    private void InitTrayIcon()
+    {
+        Icon? appIcon = null;
+        string icoPath = System.IO.Path.Combine(AppContext.BaseDirectory, "app.ico");
+        if (File.Exists(icoPath))
+        {
+            appIcon = new Icon(icoPath);
+        }
+        else
+        {
+            var exePath = Environment.ProcessPath;
+            if (!string.IsNullOrEmpty(exePath) && File.Exists(exePath))
+                appIcon = System.Drawing.Icon.ExtractAssociatedIcon(exePath);
+        }
+
+        var trayMenu = new Forms.ContextMenuStrip();
+        trayMenu.Items.Add("Показать / Скрыть", null, (_, _) => ToggleWindowVisibility());
+        trayMenu.Items.Add("Play / Pause", null, async (_, _) => await _client.TogglePlayPauseAsync());
+        trayMenu.Items.Add(new Forms.ToolStripSeparator());
+        trayMenu.Items.Add("Выход", null, (_, _) => Close());
+
+        _trayIcon = new Forms.NotifyIcon
+        {
+            Icon = appIcon ?? SystemIcons.Application,
+            Text = "CliampMini",
+            Visible = true,
+            ContextMenuStrip = trayMenu
+        };
+
+        _trayIcon.MouseClick += (_, e) =>
+        {
+            if (e.Button == Forms.MouseButtons.Left)
+                RestoreFromTray();
+        };
+    }
+
+    private void ToggleWindowVisibility()
+    {
+        if (IsVisible)
+            MinimizeToTray();
+        else
+            RestoreFromTray();
+    }
+
+    private void MinimizeToTray()
+    {
+        ShowInTaskbar = false;
+        Hide();
+    }
+
+    private void RestoreFromTray()
+    {
+        Show();
+        ShowInTaskbar = true;
+        if (WindowState == WindowState.Minimized)
+            WindowState = WindowState.Normal;
+        Activate();
+    }
+
+    private void MinimizeBtn_Click(object sender, RoutedEventArgs e) => MinimizeToTray();
+
+    private void PinBtn_Click(object sender, RoutedEventArgs e)
+    {
+        _isPinned = !_isPinned;
+        Topmost = _isPinned;
+        UpdatePinButtonVisual();
+    }
+
+    private void UpdatePinButtonVisual()
+    {
+        PinBtn.Foreground = _isPinned
+            ? (Brush)Resources["GvYellow"]
+            : (Brush)Resources["GvFgDim"];
+        PinBtn.Background = _isPinned
+            ? (Brush)Resources["GvBg2"]
+            : (Brush)Resources["GvBg1"];
+        PinBtn.BorderBrush = _isPinned
+            ? (Brush)Resources["GvYellow"]
+            : (Brush)Resources["GvBg2"];
     }
 
     private void ApplyTheme(string? themeName = null)
@@ -346,7 +447,7 @@ public partial class MainWindow : Window
             // 3 цветных индикатора палитры справа (Green, Yellow, Orange)
             var swatchPanel = new StackPanel
             {
-                Orientation = Orientation.Horizontal,
+                Orientation = System.Windows.Controls.Orientation.Horizontal,
                 VerticalAlignment = VerticalAlignment.Center,
                 Margin = new Thickness(8, 0, 0, 0)
             };

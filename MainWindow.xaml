@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="cliamp winamp" Height="138" Width="430"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
-        ResizeMode="NoResize" Topmost="True"
+        ResizeMode="NoResize" Topmost="False"
         FontFamily="Consolas, Cascadia Mono, Courier New"
         WindowStartupLocation="Manual"
         MouseLeftButtonDown="Window_MouseLeftButtonDown">
@@ -186,14 +186,29 @@
                     <TextBlock Text="CLIAMP // FM" Foreground="{DynamicResource GvYellow}"
                                FontSize="9.5" FontWeight="Bold" VerticalAlignment="Center"/>
                 </Border>
+
+                <!-- Кнопки справа: Закрыть, Свернуть в трей, Закрепить, Темы -->
                 <Button DockPanel.Dock="Right" Content="X" Width="17" Height="15"
                         Style="{DynamicResource WinampBtn}" FontSize="9.5" Padding="0"
+                        ToolTip="Закрыть"
                         Click="CloseBtn_Click"/>
-                <Button x:Name="ThemeBtn" DockPanel.Dock="Right" Content="THM" Width="23" Height="15"
+
+                <Button DockPanel.Dock="Right" Content="_" Width="17" Height="15"
+                        Style="{DynamicResource WinampBtn}" FontSize="9.5" Padding="0" Margin="0,0,3,0"
+                        ToolTip="Свернуть в трей"
+                        Click="MinimizeBtn_Click"/>
+
+                <Button x:Name="PinBtn" DockPanel.Dock="Right" Content="PIN" Width="26" Height="15"
+                        Style="{DynamicResource WinampBtn}" FontSize="8.5" Padding="0" Margin="0,0,3,0"
+                        ToolTip="Закрепить поверх всех окон"
+                        Click="PinBtn_Click"/>
+
+                <Button x:Name="ThemeBtn" DockPanel.Dock="Right" Content="THM" Width="28" Height="15"
                         Style="{DynamicResource WinampBtn}" FontSize="8.5" Padding="0" Margin="0,0,4,0"
                         ToolTip="Сменить тему оформления"
                         Click="ThemeBtn_Click"/>
-                <Border Background="{DynamicResource GvBgHard}" BorderBrush="{DynamicResource GvBg1}" BorderThickness="1" CornerRadius="1" Width="280">
+
+                <Border Background="{DynamicResource GvBgHard}" BorderBrush="{DynamicResource GvBg1}" BorderThickness="1" CornerRadius="1" Width="225" RenderTransformOrigin="0.499,0.559">
                     <TextBlock x:Name="ConnectionBadge" Text="READY" Foreground="{DynamicResource GvGreen}"
                                FontSize="9" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>
